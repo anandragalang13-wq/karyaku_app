@@ -10,6 +10,8 @@ import '../controllers/reader_controller.dart';
 
 /// Halaman baca khusus untuk Puisi.
 /// Menampilkan puisi utuh dengan tipografi estetis, tanpa navigasi bab.
+/// Tanpa tombol aksi (Sukai, Bagikan, Simpan) untuk fokus membaca.
+/// Pengaturan: tema warna (Putih Klasik, Kertas Krem, Mode Malam) + Bahasa.
 class PoetryReaderView extends GetView<ReaderController> {
   final WorkModel work;
 
@@ -19,190 +21,175 @@ class PoetryReaderView extends GetView<ReaderController> {
   Widget build(BuildContext context) {
     return Obx(
       () {
-        final colors = controller.theme.value;
+        final prefs = Get.find<ReadingPrefsService>();
+        final poetryColors = prefs.poetryTheme.value;
         final themeColor = _getThemeColor(work.tags);
 
         return Scaffold(
-          backgroundColor: colors.background,
+          backgroundColor: poetryColors.background,
           appBar: AppBar(
-            backgroundColor: colors.background,
+            backgroundColor: poetryColors.background,
             elevation: 0,
-            foregroundColor: colors.textColor,
+            foregroundColor: poetryColors.textColor,
             leading: IconButton(
               icon: const Icon(Icons.arrow_back_rounded),
               onPressed: () => Get.back(),
             ),
             actions: [
               IconButton(
-                icon: const Icon(Icons.text_fields_rounded),
-                onPressed: () => _openReaderSettings(context),
+                icon: const Icon(Icons.palette_outlined),
+                tooltip: 'reader_poetry_theme_tooltip'.tr,
+                onPressed: () => _openPoetrySettings(context),
               ),
             ],
             flexibleSpace: _buildAppBarGradient(themeColor),
           ),
-          body: SingleChildScrollView(
-            controller: controller.scrollController,
-            padding: const EdgeInsets.fromLTRB(24, 16, 24, 48),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                // Badge kategori
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: themeColor.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: themeColor.withValues(alpha: 0.3)),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.format_quote_rounded, size: 14, color: themeColor),
-                      const SizedBox(width: 6),
-                      Text(
-                        'Puisi',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: themeColor,
-                          letterSpacing: 0.5,
-                        ),
-                      ),
-                    ],
-                  ),
+          body: LayoutBuilder(
+            builder: (context, constraints) {
+              return SingleChildScrollView(
+                controller: controller.scrollController,
+                padding: EdgeInsets.fromLTRB(
+                  20,
+                  16,
+                  20,
+                  32 + MediaQuery.of(context).padding.bottom,
                 ),
-                const SizedBox(height: 20),
-
-                // Judul Puisi
-                Text(
-                  work.title,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 26,
-                    fontWeight: FontWeight.w800,
-                    color: colors.textColor,
-                    height: 1.3,
-                    letterSpacing: 0.3,
-                  ),
-                ),
-                const SizedBox(height: 12),
-
-                // Penulis
-                if (work.authorName != null) ...[
-                  Text(
-                    'Oleh ${work.authorName}',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: colors.textColor.withValues(alpha: 0.6),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                ],
-
-                // Garis pemisah estetis
-                _buildDivider(themeColor),
-                const SizedBox(height: 24),
-
-                // Isi Puisi
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-                  decoration: BoxDecoration(
-                    color: colors.background,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: themeColor.withValues(alpha: 0.15),
-                      width: 1,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: themeColor.withValues(alpha: 0.04),
-                        blurRadius: 16,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: SelectableText(
-                    work.content,
-                    textAlign: TextAlign.left,
-                    style: controller.fontTextStyle(
-                      fontSize: controller.fontSize.value + 2, // Sedikit lebih besar untuk puisi
-                      color: colors.textColor,
-                      height: 2.0, // Line spacing sangat longgar untuk puisi
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 24),
-
-                // Tag
-                if (work.tags.isNotEmpty) ...[
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: work.tags.map((tag) {
-                      return Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-                        decoration: BoxDecoration(
-                          color: themeColor.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: themeColor.withValues(alpha: 0.2)),
-                        ),
-                        child: Text(
-                          tag,
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: themeColor,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: IntrinsicHeight(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        // Badge kategori
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: themeColor.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: themeColor.withValues(alpha: 0.3)),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.format_quote_rounded, size: 14, color: themeColor),
+                              const SizedBox(width: 6),
+                              Text(
+                                'Puisi',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: themeColor,
+                                  letterSpacing: 0.5,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      );
-                    }).toList(),
-                  ),
-                  const SizedBox(height: 16),
-                ],
+                        const SizedBox(height: 20),
 
-                // Tombol aksi
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    _ActionButton(
-                      icon: Icons.favorite_border_rounded,
-                      label: 'Sukai',
-                      color: themeColor,
-                      onTap: () {
-                        Get.snackbar(
-                          'Fitur',
-                          'Fitur suka puisi akan segera hadir',
-                          snackPosition: SnackPosition.BOTTOM,
-                          backgroundColor: themeColor,
-                          colorText: Colors.white,
-                        );
-                      },
+                        // Judul Puisi
+                        Flexible(
+                          child: Text(
+                            work.title,
+                            textAlign: TextAlign.center,
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 26,
+                              fontWeight: FontWeight.w800,
+                              color: poetryColors.textColor,
+                              height: 1.3,
+                              letterSpacing: 0.3,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+
+                        // Penulis
+                        if (work.authorName != null) ...[
+                          Text(
+                            'Oleh ${work.authorName}',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              color: poetryColors.textColor.withValues(alpha: 0.6),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                        ],
+
+                        // Garis pemisah estetis
+                        _buildDivider(themeColor),
+                        const SizedBox(height: 24),
+
+                        // Isi Puisi — responsif, tidak overflow
+                        Flexible(
+                          child: Container(
+                            width: double.infinity,
+                            constraints: BoxConstraints(
+                              maxWidth: constraints.maxWidth - 40,
+                            ),
+                            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+                            decoration: BoxDecoration(
+                              color: poetryColors.background,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                color: themeColor.withValues(alpha: 0.15),
+                                width: 1,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: themeColor.withValues(alpha: 0.04),
+                                  blurRadius: 16,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: SelectableText(
+                              work.content,
+                              textAlign: TextAlign.left,
+                              style: controller.fontTextStyle(
+                                fontSize: controller.fontSize.value + 2,
+                                color: poetryColors.textColor,
+                                height: 2.0,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 24),
+
+                        // Tag
+                        if (work.tags.isNotEmpty) ...[
+                          Wrap(
+                            alignment: WrapAlignment.center,
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: work.tags.map((tag) {
+                              return Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                                decoration: BoxDecoration(
+                                  color: themeColor.withValues(alpha: 0.1),
+                                  borderRadius: BorderRadius.circular(16),
+                                  border: Border.all(color: themeColor.withValues(alpha: 0.2)),
+                                ),
+                                child: Text(
+                                  tag,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                    color: themeColor,
+                                  ),
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                        ],
+                      ],
                     ),
-                    const SizedBox(width: 16),
-                    _ActionButton(
-                      icon: Icons.share_outlined,
-                      label: 'Bagikan',
-                      color: themeColor,
-                      onTap: () {
-                        controller.shareWork(work);
-                      },
-                    ),
-                    const SizedBox(width: 16),
-                    _ActionButton(
-                      icon: Icons.bookmark_border_rounded,
-                      label: 'Simpan',
-                      color: themeColor,
-                      onTap: () {
-                        controller.toggleBookmark(work);
-                      },
-                    ),
-                  ],
+                  ),
                 ),
-              ],
-            ),
+              );
+            },
           ),
         );
       },
@@ -265,7 +252,7 @@ class PoetryReaderView extends GetView<ReaderController> {
     );
   }
 
-  void _openReaderSettings(BuildContext context) {
+  void _openPoetrySettings(BuildContext context) {
     Get.bottomSheet(
       const _PoetryReaderSettingsSheet(),
       isScrollControlled: true,
@@ -298,57 +285,15 @@ class PoetryReaderView extends GetView<ReaderController> {
   }
 }
 
-class _ActionButton extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final Color color;
-  final VoidCallback onTap;
-
-  const _ActionButton({
-    required this.icon,
-    required this.label,
-    required this.color,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: color.withValues(alpha: 0.3)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 18, color: color),
-            const SizedBox(width: 6),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: color,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Sheet pengaturan baca untuk Puisi (mirip _ReaderSettingsSheet tapi standalone).
+/// Sheet pengaturan baca khusus Puisi: hanya Tema Warna & Bahasa.
+/// Hapus: Jenis Huruf, Ukuran Huruf (dikelola global di Pengaturan & Akun).
 class _PoetryReaderSettingsSheet extends GetView<ReaderController> {
   const _PoetryReaderSettingsSheet();
 
   @override
   Widget build(BuildContext context) {
+    final prefs = Get.find<ReadingPrefsService>();
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
       child: Column(
@@ -367,6 +312,92 @@ class _PoetryReaderSettingsSheet extends GetView<ReaderController> {
             ),
           ),
 
+          // SEKSI TEMA WARNA PUISI
+          Text(
+            'reader_poetry_theme_label'.tr,
+            style: const TextStyle(
+              color: AppColors.textMuted,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.6,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Obx(
+            () => Wrap(
+              spacing: 24,
+              runSpacing: 20,
+              children: app_theme.ReaderTheme.values.map((app_theme.ReaderTheme t) {
+                final selected = prefs.poetryTheme.value == t;
+                return GestureDetector(
+                  onTap: () => prefs.setPoetryTheme(t),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // Lingkaran warna
+                      Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          Container(
+                            width: 60,
+                            height: 60,
+                            decoration: BoxDecoration(
+                              color: t.background,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: selected ? AppColors.accentOrange : AppColors.border,
+                                width: selected ? 3 : 1.5,
+                              ),
+                              boxShadow: selected
+                                  ? [
+                                      BoxShadow(
+                                        color: AppColors.accentOrange.withValues(alpha: 0.4),
+                                        blurRadius: 12,
+                                        spreadRadius: 2,
+                                      ),
+                                    ]
+                                  : null,
+                            ),
+                          ),
+                          if (selected)
+                            Positioned(
+                              top: 0,
+                              right: 0,
+                              child: Container(
+                                padding: const EdgeInsets.all(2),
+                                decoration: const BoxDecoration(
+                                  color: AppColors.accentOrange,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.check,
+                                  size: 12,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      // Label di bawah lingkaran
+                      Text(
+                        t.poetryLabel.replaceAll('\n', ' '),
+                        style: const TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
+
+          const SizedBox(height: 24),
+
           // SEKSI BAHASA
           Text(
             'reader_language_label'.tr,
@@ -384,179 +415,6 @@ class _PoetryReaderSettingsSheet extends GetView<ReaderController> {
             children: AppLanguage.values
                 .map((lang) => _LanguageChip(language: lang))
                 .toList(),
-          ),
-
-          const SizedBox(height: 24),
-
-          // SEKSI TEMA
-          Text(
-            'reader_theme'.tr,
-            style: const TextStyle(
-              color: AppColors.textMuted,
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.6,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Obx(
-            () => Wrap(
-              spacing: 16,
-              runSpacing: 12,
-              children: app_theme.ReaderTheme.values.map((app_theme.ReaderTheme t) {
-                final selected = controller.theme.value == t;
-                return GestureDetector(
-                  onTap: () => controller.setTheme(t),
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Container(
-                        width: 52,
-                        height: 52,
-                        decoration: BoxDecoration(
-                          color: t.background,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: selected
-                                ? AppColors.accentOrange
-                                : AppColors.border,
-                            width: selected ? 2.5 : 1,
-                          ),
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          'Aa',
-                          style: TextStyle(
-                            color: t.textColor,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                      if (selected)
-                        Positioned(
-                          top: 0,
-                          right: 0,
-                          child: Container(
-                            padding: const EdgeInsets.all(2),
-                            decoration: const BoxDecoration(
-                              color: AppColors.accentOrange,
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Icon(
-                              Icons.check,
-                              size: 12,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                );
-              }).toList(),
-            ),
-          ),
-
-          const SizedBox(height: 24),
-
-          // SEKSI JENIS HURUF
-          Text(
-            'reader_font_type'.tr,
-            style: const TextStyle(
-              color: AppColors.textMuted,
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.6,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Obx(
-            () => Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              children: app_theme.ReaderFont.values.map((app_theme.ReaderFont f) {
-                final selected = controller.font.value == f;
-                return GestureDetector(
-                  onTap: () => controller.setFont(f),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color: selected
-                          ? AppColors.primaryNavy
-                          : AppColors.background,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                        color: selected
-                            ? AppColors.primaryNavy
-                            : AppColors.border,
-                      ),
-                    ),
-                    child: Text(
-                      f.label,
-                      style: TextStyle(
-                        color: selected
-                            ? Colors.white
-                            : AppColors.textSecondary,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 13,
-                      ),
-                    ),
-                  ),
-                );
-              }).toList(),
-            ),
-          ),
-
-          const SizedBox(height: 24),
-
-          // SEKSI UKURAN HURUF
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'reader_font_size_label'.tr,
-                style: const TextStyle(
-                  color: AppColors.textMuted,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.6,
-                ),
-              ),
-              Obx(
-                () => Text(
-                  '${controller.fontSize.value.round()} pt',
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Obx(
-            () => Row(
-              children: [
-                const Text('A', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
-                Expanded(
-                  child: Slider(
-                    value: controller.fontSize.value,
-                    min: ReadingPrefsService.minFontSize,
-                    max: ReadingPrefsService.maxFontSize,
-                    divisions: (ReadingPrefsService.maxFontSize -
-                            ReadingPrefsService.minFontSize)
-                        .round(),
-                    activeColor: AppColors.primaryNavy,
-                    onChanged: controller.setFontSize,
-                  ),
-                ),
-                const Text('A', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-              ],
-            ),
           ),
         ],
       ),

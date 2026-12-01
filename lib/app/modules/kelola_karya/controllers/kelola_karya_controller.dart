@@ -130,13 +130,15 @@ class KelolaKaryaController extends GetxController {
   // AKSI
   // ------------------------------------------------------------------
 
-  /// Membuka halaman "Progres Cerita" lebih dulu (bukan langsung editor bab
-  /// kosong) supaya penulis meninjau progres isi bab sebelumnya, lalu bisa
-  /// menambah bab baru lewat tombol di halaman tersebut. Data di-refresh
-  /// kembali setelah halaman progres ditutup (baik setelah menyimpan bab
-  /// maupun hanya meninjau).
+  /// Membuka editor yang sesuai dengan tipe karya:
+  /// - Novel/Cerpen → halaman Progres Cerita (sistem bab)
+  /// - Puisi → form sederhana Tambah Puisi (judul + isi, tanpa bab)
   Future<void> openStoryProgress(WorkModel work) async {
-    await Get.toNamed(Routes.PROGRES_CERITA, arguments: work);
+    if (work.type == WorkType.puisi) {
+      await Get.toNamed(Routes.TAMBAH_PUISI, arguments: work);
+    } else {
+      await Get.toNamed(Routes.PROGRES_CERITA, arguments: work);
+    }
     await loadData();
   }
 
@@ -194,7 +196,11 @@ class KelolaKaryaController extends GetxController {
     }
   }
 
-  void openAddWork() => Get.toNamed(Routes.TAMBAH_KARYA);
+  /// Buka form tambah karya baru; setelah kembali, refresh daftar.
+  Future<void> openAddWork() async {
+    await Get.toNamed(Routes.TAMBAH_KARYA);
+    await loadData();
+  }
 
   void goToLogin() => Get.toNamed(Routes.LOGIN);
 

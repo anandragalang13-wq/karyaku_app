@@ -20,28 +20,6 @@ class TambahKaryaView extends GetView<TambahKaryaController> {
         title: const Text('Tambah Karya Sastra Baru',
             style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
         centerTitle: true,
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: Center(
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                decoration: BoxDecoration(
-                  color: AppColors.accentBlue.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: const Text(
-                  'Disimpan Draft',
-                  style: TextStyle(
-                    color: AppColors.accentBlue,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 120),
@@ -256,42 +234,54 @@ class TambahKaryaView extends GetView<TambahKaryaController> {
             children: [
               Expanded(
                 child: Obx(
-                  () => OutlinedButton(
+                  () => OutlinedButton.icon(
                     onPressed: controller.isSavingDraft.value ? null : controller.saveDraft,
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.primaryNavy,
-                      side: const BorderSide(color: AppColors.primaryNavy),
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape:
-                          RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                    ),
-                    child: controller.isSavingDraft.value
+                    icon: controller.isSavingDraft.value
                         ? const SizedBox(
                             width: 18,
                             height: 18,
                             child: CircularProgressIndicator(strokeWidth: 2.2),
                           )
+                        : const Icon(Icons.save_rounded, size: 18),
+                    label: controller.isSavingDraft.value
+                        ? const Text('Menyimpan...')
                         : const Text('Simpan Draft'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.primaryNavy,
+                      side: const BorderSide(color: AppColors.primaryNavy),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
                   ),
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
-                flex: 2,
                 child: Obx(
                   () => ElevatedButton.icon(
                     onPressed: controller.isPublishing.value ? null : controller.publish,
                     icon: controller.isPublishing.value
-                        ? const SizedBox.shrink()
-                        : const Icon(Icons.rocket_launch_rounded, size: 18),
-                    label: controller.isPublishing.value
                         ? const SizedBox(
                             width: 18,
                             height: 18,
                             child: CircularProgressIndicator(
                                 strokeWidth: 2.2, color: Colors.white),
                           )
+                        : const Icon(Icons.rocket_launch_rounded, size: 18),
+                    label: controller.isPublishing.value
+                        ? const Text('Memproses...')
                         : const Text('Publikasikan Karya'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.accentBlue,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      minimumSize: const Size(double.infinity, 50),
+                    ),
                   ),
                 ),
               ),

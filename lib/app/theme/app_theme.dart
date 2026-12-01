@@ -174,4 +174,16 @@ extension ReaderThemeX on ReaderTheme {
         return const Color(0xFFE7E7E7);
     }
   }
+
+  /// Label ramah untuk pemilih tema puisi.
+  String get poetryLabel {
+    switch (this) {
+      case ReaderTheme.light:
+        return 'Putih\nKlasik';
+      case ReaderTheme.sepia:
+        return 'Kertas\nKrem';
+      case ReaderTheme.dark:
+        return 'Mode\nMalam';
+    }
+  }
 }

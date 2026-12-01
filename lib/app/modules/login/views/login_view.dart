@@ -28,21 +28,21 @@ class LoginView extends GetView<LoginController> {
                     TextField(
                       controller: controller.emailController,
                       keyboardType: TextInputType.emailAddress,
-                      style: const TextStyle(color: Colors.white),
+                      style: const TextStyle(color: AppColors.textPrimary),
                       decoration: InputDecoration(
                         hintText: 'Masukkan email Anda',
-                        hintStyle: TextStyle(color: Colors.white.withOpacity(0.6)),
-                        prefixIcon: Icon(Icons.mail_outline_rounded, color: Colors.white.withOpacity(0.7)),
+                        hintStyle: TextStyle(color: AppColors.textSecondary.withValues(alpha: 0.6)),
+                        prefixIcon: Icon(Icons.mail_outline_rounded, color: AppColors.textSecondary.withValues(alpha: 0.7)),
                         filled: true,
-                        fillColor: AppColors.primaryNavy,
+                        fillColor: Colors.white,
                         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
-                          borderSide: BorderSide.none,
+                          borderSide: BorderSide(color: AppColors.border),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
-                          borderSide: BorderSide(color: AppColors.primaryNavyLight.withOpacity(0.5)),
+                          borderSide: BorderSide(color: AppColors.border),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
@@ -57,31 +57,31 @@ class LoginView extends GetView<LoginController> {
                       () => TextField(
                         controller: controller.passwordController,
                         obscureText: controller.isPasswordHidden.value,
-                        style: const TextStyle(color: Colors.white),
+                        style: const TextStyle(color: AppColors.textPrimary),
                         decoration: InputDecoration(
                           hintText: 'Masukkan kata sandi',
-                          hintStyle: TextStyle(color: Colors.white.withOpacity(0.6)),
-                          prefixIcon: Icon(Icons.lock_outline_rounded, color: Colors.white.withOpacity(0.7)),
+                          hintStyle: TextStyle(color: AppColors.textSecondary.withValues(alpha: 0.6)),
+                          prefixIcon: Icon(Icons.lock_outline_rounded, color: AppColors.textSecondary.withValues(alpha: 0.7)),
                           suffixIcon: IconButton(
                             icon: Icon(
                               controller.isPasswordHidden.value
                                   ? Icons.visibility_off_outlined
                                   : Icons.visibility_outlined,
                               size: 20,
-                              color: Colors.white.withOpacity(0.7),
+                              color: AppColors.textSecondary.withValues(alpha: 0.7),
                             ),
                             onPressed: controller.togglePasswordVisibility,
                           ),
                           filled: true,
-                          fillColor: AppColors.primaryNavy,
+                          fillColor: Colors.white,
                           contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
-                            borderSide: BorderSide.none,
+                            borderSide: BorderSide(color: AppColors.border),
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
-                            borderSide: BorderSide(color: AppColors.primaryNavyLight.withOpacity(0.5)),
+                            borderSide: BorderSide(color: AppColors.border),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),

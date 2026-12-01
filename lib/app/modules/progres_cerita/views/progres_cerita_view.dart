@@ -125,10 +125,10 @@ class ProgresCeritaView extends GetView<ProgresCeritaController> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: controller.isPublished
                         ? AppColors.success
-                        : AppColors.accentGreen,
+                        : AppColors.accentBlue,
                     foregroundColor: Colors.white,
                     disabledBackgroundColor:
-                        AppColors.accentGreen.withValues(alpha: 0.4),
+                        AppColors.accentBlue.withValues(alpha: 0.4),
                     disabledForegroundColor: Colors.white70,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(

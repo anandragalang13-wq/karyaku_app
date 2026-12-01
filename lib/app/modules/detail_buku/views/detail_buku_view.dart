@@ -27,12 +27,6 @@ class DetailBukuView extends GetView<DetailBukuController> {
               icon: Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
               onPressed: Get.back,
             ),
-            actions: [
-              IconButton(
-                icon: Icon(Icons.more_vert_rounded, color: AppColors.textPrimary),
-                onPressed: () {},
-              ),
-            ],
             flexibleSpace: FlexibleSpaceBar(
               background: Stack(
                 fit: StackFit.expand,

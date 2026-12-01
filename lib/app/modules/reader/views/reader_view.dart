@@ -439,6 +439,7 @@ class _LanguageChip extends StatelessWidget {
 
 // Navigasi antar bab: Sebelumnya — "Bab X dari 5" — Berikutnya.
 // Tombol dinonaktifkan otomatis di bab pertama/terakhir.
+// Responsif: menggunakan Flexible agar tidak overflow di layar kecil.
 class _ChapterNavigation extends StatelessWidget {
   final ReaderController controller;
 
@@ -470,36 +471,49 @@ class _ChapterNavigation extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            TextButton.icon(
-              onPressed: hasPrev ? controller.previousChapter : null,
-              icon: Icon(
-                Icons.arrow_back_ios_rounded,
-                size: 14,
-                color: hasPrev ? textColor : AppColors.textMuted,
-              ),
-              label: Text(
-                'reader_prev_chapter'.tr,
-                style: hasPrev ? enabledStyle : disabledStyle,
-              ),
-            ),
-            Text(
-              'reader_chapter_progress'.trArgs(['$current', '$total']),
-              style: const TextStyle(
-                color: AppColors.textMuted,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
+            // Sebelumnya
+            Flexible(
+              child: TextButton.icon(
+                onPressed: hasPrev ? controller.previousChapter : null,
+                icon: Icon(
+                  Icons.arrow_back_ios_rounded,
+                  size: 14,
+                  color: hasPrev ? textColor : AppColors.textMuted,
+                ),
+                label: Text(
+                  'reader_prev_chapter'.tr,
+                  style: hasPrev ? enabledStyle : disabledStyle,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ),
-            TextButton.icon(
-              onPressed: hasNext ? controller.nextChapter : null,
-              label: Text(
-                'reader_next_chapter'.tr,
-                style: hasNext ? enabledStyle : disabledStyle,
+            // Bab X dari Y (center)
+            Flexible(
+              child: Text(
+                'reader_chapter_progress'.trArgs(['$current', '$total']),
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: AppColors.textMuted,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+                overflow: TextOverflow.ellipsis,
               ),
-              icon: Icon(
-                Icons.arrow_forward_ios_rounded,
-                size: 14,
-                color: hasNext ? textColor : AppColors.textMuted,
+            ),
+            // Berikutnya
+            Flexible(
+              child: TextButton.icon(
+                onPressed: hasNext ? controller.nextChapter : null,
+                label: Text(
+                  'reader_next_chapter'.tr,
+                  style: hasNext ? enabledStyle : disabledStyle,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                icon: Icon(
+                  Icons.arrow_forward_ios_rounded,
+                  size: 14,
+                  color: hasNext ? textColor : AppColors.textMuted,
+                ),
               ),
             ),
           ],

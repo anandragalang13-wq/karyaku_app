@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart' as image_picker;
 import 'package:flutter_quill/flutter_quill.dart';
+import 'package:karyaku_app/app/modules/kelola_karya/controllers/kelola_karya_controller.dart';
 
 import '../../../data/models/work_model.dart';
 import '../../../services/auth_service.dart';
@@ -160,6 +161,17 @@ class TambahKaryaController extends GetxController {
     );
   }
 
+  /// Refresh data di KelolaKarya lalu kembali ke halaman sebelumnya.
+  void _backAndRefresh() {
+    try {
+      final kelolaCtrl = Get.find<KelolaKaryaController>();
+      kelolaCtrl.loadData();
+    } catch (_) {
+      // KelolaKaryaController mungkin tidak ter-inject (mis. dari profil)
+    }
+    Get.back();
+  }
+
   Future<void> saveDraft() async {
     if (!_validateForm()) return;
 
@@ -174,7 +186,7 @@ class TambahKaryaController extends GetxController {
       );
 
       _resetForm();
-      Get.back();
+      _backAndRefresh();
     } catch (e) {
       Get.snackbar(
         'Gagal',
@@ -225,7 +237,7 @@ class TambahKaryaController extends GetxController {
       );
 
       _resetForm();
-      Get.back();
+      _backAndRefresh();
     } catch (e) {
       Get.snackbar(
         'Gagal',

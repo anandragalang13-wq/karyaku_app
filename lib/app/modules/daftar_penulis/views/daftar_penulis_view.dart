@@ -21,11 +21,7 @@ class DaftarPenulisView extends GetView<DaftarPenulisController> {
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(vertical: 40),
                     decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [AppColors.primaryNavy, Color(0xFF0B1526)],
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                      ),
+                      color: Colors.white,
                     ),
                     child: Column(
                       children: [
@@ -33,7 +29,7 @@ class DaftarPenulisView extends GetView<DaftarPenulisController> {
                           width: 72,
                           height: 72,
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.06),
+                            color: AppColors.primaryNavy,
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: const Icon(Icons.edit_note_rounded,
@@ -43,7 +39,7 @@ class DaftarPenulisView extends GetView<DaftarPenulisController> {
                         const Text(
                           'Daftar Sebagai Penulis',
                           style: TextStyle(
-                            color: Colors.white,
+                            color: AppColors.primaryNavy,
                             fontSize: 20,
                             fontWeight: FontWeight.w800,
                           ),
@@ -51,7 +47,7 @@ class DaftarPenulisView extends GetView<DaftarPenulisController> {
                         const SizedBox(height: 4),
                         Text(
                           'Lengkapi profil penulis Anda untuk mulai berkarya',
-                          style: TextStyle(color: Colors.white.withOpacity(0.7), fontSize: 13),
+                          style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
                         ),
                       ],
                     ),
@@ -211,7 +207,7 @@ class DaftarPenulisView extends GetView<DaftarPenulisController> {
               top: 4,
               left: 4,
               child: IconButton(
-                icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+                icon: const Icon(Icons.arrow_back_rounded, color: AppColors.primaryNavy),
                 onPressed: Get.back,
               ),
             ),

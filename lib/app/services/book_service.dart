@@ -464,6 +464,31 @@ class BookService extends GetxService {
         .update({'content': content}).eq('id', bookId);
   }
 
+  /// Mengupdate karya secara lengkap (judul, isi, sinopsis, tag, cover, status).
+  /// Digunakan untuk edit puisi/cerpen tanpa sistem bab.
+  Future<void> updateWork({
+    required String workId,
+    required String title,
+    required String content,
+    String? synopsis,
+    List<String> tags = const [],
+    String? coverUrl,
+    required bool submit,
+  }) async {
+    final userId = supabase.auth.currentUser?.id;
+    if (userId == null) throw Exception('Belum login.');
+
+    await supabase.from(SupabaseConfig.booksTable).update({
+      'title': title,
+      'content': content,
+      'synopsis': (synopsis == null || synopsis.trim().isEmpty) ? null : synopsis.trim(),
+      'tags': tags,
+      'cover_asset': coverUrl,
+      'approval_status': submit ? 'pending' : 'draft',
+      'submitted_at': submit ? DateTime.now().toUtc().toIso8601String() : null,
+    }).eq('id', workId);
+  }
+
   /// Menghapus karya milik penulis sendiri.
   ///
   /// Hanya berhasil untuk karya miliknya sendiri sesuai kebijakan RLS

@@ -1,12 +1,13 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart' as image_picker;
+import 'package:karyaku_app/app/modules/kelola_karya/controllers/kelola_karya_controller.dart';
 
 import '../../../data/models/work_model.dart';
 import '../../../services/auth_service.dart';
 import '../../../services/book_service.dart';
 
-/// Controller untuk halaman Tambah Puisi (tanpa sistem bab).
+/// Controller untuk halaman Tambah/Edit Puisi (tanpa sistem bab).
 /// Penulis langsung menulis isi puisi dan publikasikan/draft.
 class TambahPuisiController extends GetxController {
   final formKey = GlobalKey<FormState>();
@@ -34,11 +35,28 @@ class TambahPuisiController extends GetxController {
     coverImageLabel.value = '';
   }
 
+  // Editing state
+  WorkModel? _editingWork;
+  WorkModel? get editingWork => _editingWork;
+  final isEditing = false.obs;
+
   // UI State
   final isSavingDraft = false.obs;
   final isPublishing = false.obs;
 
   final image_picker.ImagePicker _imagePicker = image_picker.ImagePicker();
+
+  @override
+  void onInit() {
+    super.onInit();
+    // Cek argumen dari navigasi (untuk mode edit)
+    final args = Get.arguments;
+    if (args is WorkModel) {
+      _editingWork = args;
+      isEditing.value = true;
+      _prefillForm(args);
+    }
+  }
 
   @override
   void onClose() {
@@ -47,6 +65,15 @@ class TambahPuisiController extends GetxController {
     isiPuisiController.dispose();
     tagInputController.dispose();
     super.onClose();
+  }
+
+  void _prefillForm(WorkModel work) {
+    judulController.text = work.title;
+    isiPuisiController.text = work.content;
+    if (work.synopsis != null && work.synopsis!.isNotEmpty) {
+      sinopsisController.text = work.synopsis!;
+    }
+    tags.assignAll(work.tags);
   }
 
   void addTag(String value) {
@@ -117,9 +144,12 @@ class TambahPuisiController extends GetxController {
     coverImageLabel.value = '';
     _coverImagePath.value = null;
     _coverFile = null;
+    _editingWork = null;
+    isEditing.value = false;
   }
 
   /// Menyimpan puisi ke Supabase. `submit: false` = draft, `true` = pending.
+  /// Jika mode edit, mengupdate karya yang sudah ada.
   Future<void> _saveToDatabase({required bool submit}) async {
     if (!AuthService.to.isLoggedIn.value) {
       throw Exception('Silakan masuk terlebih dahulu.');
@@ -129,17 +159,43 @@ class TambahPuisiController extends GetxController {
     String? coverUrl;
     if (_coverFile != null) {
       coverUrl = await service.uploadCover(_coverFile!);
+    } else if (_editingWork != null && _editingWork!.cover != null) {
+      // Pertahankan cover lama jika tidak diganti
+      coverUrl = _editingWork!.cover;
     }
 
-    await service.saveWork(
-      title: judulController.text.trim(),
-      category: 'Puisi',
-      content: isiPuisiController.text.trim(),
-      synopsis: sinopsisController.text.trim().isEmpty ? null : sinopsisController.text.trim(),
-      tags: tags.toList(),
-      coverUrl: coverUrl,
-      submit: submit,
-    );
+    if (_editingWork != null) {
+      await service.updateWork(
+        workId: _editingWork!.id,
+        title: judulController.text.trim(),
+        content: isiPuisiController.text.trim(),
+        synopsis: sinopsisController.text.trim().isEmpty ? null : sinopsisController.text.trim(),
+        tags: tags.toList(),
+        coverUrl: coverUrl,
+        submit: submit,
+      );
+    } else {
+      await service.saveWork(
+        title: judulController.text.trim(),
+        category: 'Puisi',
+        content: isiPuisiController.text.trim(),
+        synopsis: sinopsisController.text.trim().isEmpty ? null : sinopsisController.text.trim(),
+        tags: tags.toList(),
+        coverUrl: coverUrl,
+        submit: submit,
+      );
+    }
+  }
+
+  /// Refresh data di KelolaKarya lalu kembali ke halaman sebelumnya.
+  void _backAndRefresh() {
+    try {
+      final kelolaCtrl = Get.find<KelolaKaryaController>();
+      kelolaCtrl.loadData();
+    } catch (_) {
+      // KelolaKaryaController mungkin tidak ter-inject (mis. dari profil)
+    }
+    Get.back();
   }
 
   Future<void> saveDraft() async {
@@ -150,13 +206,13 @@ class TambahPuisiController extends GetxController {
       await _saveToDatabase(submit: false);
       Get.snackbar(
         'Berhasil',
-        'Puisi disimpan sebagai draft',
+        _editingWork != null ? 'Puisi diperbarui sebagai draft' : 'Puisi disimpan sebagai draft',
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.green.shade400,
       );
 
       _resetForm();
-      Get.back();
+      _backAndRefresh();
     } catch (e) {
       Get.snackbar(
         'Gagal',
@@ -200,14 +256,14 @@ class TambahPuisiController extends GetxController {
       await _saveToDatabase(submit: true);
       Get.snackbar(
         'Berhasil Dikirim',
-        'Puisi Anda sedang menunggu persetujuan admin.',
+        _editingWork != null ? 'Puisi diperbarui & dikirim ulang ke admin' : 'Puisi Anda sedang menunggu persetujuan admin.',
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.green.shade400,
         duration: const Duration(seconds: 3),
       );
 
       _resetForm();
-      Get.back();
+      _backAndRefresh();
     } catch (e) {
       Get.snackbar(
         'Gagal',

@@ -4,7 +4,6 @@ import 'package:get/get.dart';
 import '../../../data/models/book_model.dart';
 import '../../../theme/app_colors.dart';
 import '../../../widgets/book_cover.dart';
-import '../../../widgets/poetry_card.dart';
 import '../../../widgets/rating_stars.dart';
 import '../controllers/pencarian_controller.dart';
 
@@ -18,74 +17,89 @@ class PencarianView extends GetView<PencarianController> {
       body: SafeArea(
         child: Column(
           children: [
-            // Header Halaman Temukan
+            // Header Halaman Temukan — seragam dengan Beranda & Perpustakaan
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'nav_discover'.tr,
-                    style: const TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.textPrimary,
+                  Row(
+                    children: [
+                      Image.asset(
+                        'assets/images/logo.png',
+                        width: 30,
+                        height: 30,
+                        fit: BoxFit.contain,
+                        errorBuilder: (context, error, stackTrace) => const Icon(
+                          Icons.auto_stories,
+                          size: 28,
+                          color: AppColors.primaryNavy,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text('KARYAKU',
+                          style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.textPrimary)),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  // Search Bar
+                  Container(
+                    height: 46,
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(Icons.search_rounded, color: AppColors.textSecondary),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: TextField(
+                            onChanged: (v) => controller.searchText.value = v,
+                            style: const TextStyle(color: AppColors.textPrimary),
+                            decoration: InputDecoration(
+                              hintText: 'search_hint'.tr,
+                              hintStyle: TextStyle(color: AppColors.textMuted),
+                              filled: false,
+                              fillColor: Colors.transparent,
+                              border: InputBorder.none,
+                              enabledBorder: InputBorder.none,
+                              focusedBorder: InputBorder.none,
+                              disabledBorder: InputBorder.none,
+                              errorBorder: InputBorder.none,
+                              focusedErrorBorder: InputBorder.none,
+                              contentPadding: EdgeInsets.zero,
+                              isDense: true,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Jelajahi dan temukan karya sastra baru',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: AppColors.textSecondary,
+                  const SizedBox(height: 12),
+                  // Garis biru pemisah (konsisten dengan Beranda)
+                  Container(
+                    height: 3,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: AppColors.accentBlue,
+                      borderRadius: BorderRadius.circular(2),
                     ),
                   ),
                 ],
               ),
             ),
-            // Search Bar & Filter
+            // Filter Button Row
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
               child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  Expanded(
-  child: Container(
-    height: 46,
-    padding: const EdgeInsets.symmetric(horizontal: 14),
-    decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(24),
-      border: Border.all(color: AppColors.border),
-    ),
-    child: Row(
-      children: [
-        Icon(Icons.search_rounded, color: AppColors.textSecondary),
-        const SizedBox(width: 8),
-        Expanded(
-          child: TextField(
-            onChanged: (v) => controller.searchText.value = v,
-            style: const TextStyle(color: AppColors.textPrimary),
-            decoration: InputDecoration(
-              hintText: 'search_hint'.tr,
-              hintStyle: TextStyle(color: AppColors.textMuted),
-              filled: false,
-              fillColor: Colors.transparent,
-              border: InputBorder.none,
-              enabledBorder: InputBorder.none,
-              focusedBorder: InputBorder.none,
-              disabledBorder: InputBorder.none,
-              errorBorder: InputBorder.none,
-              focusedErrorBorder: InputBorder.none,
-              contentPadding: EdgeInsets.zero,
-              isDense: true,
-            ),
-          ),
-        ),
-      ],
-    ),
-  ),
-),
-                  const SizedBox(width: 8),
                   InkWell(
                     onTap: () => _openFilterSheet(context),
                     borderRadius: BorderRadius.circular(24),

@@ -15,11 +15,13 @@ class ReadingPrefsService extends GetxService {
   static const themeKey = 'reading_theme';
   static const fontKey = 'reading_font';
   static const fontSizeKey = 'reading_font_size';
+  static const poetryThemeKey = 'reading_poetry_theme';
 
   // Nilai awal saat user belum pernah memilih apa pun.
   static const ReaderTheme defaultTheme = ReaderTheme.sepia;
   static const ReaderFont defaultFont = ReaderFont.merriweather;
   static const double defaultFontSize = 17;
+  static const ReaderTheme defaultPoetryTheme = ReaderTheme.sepia;
 
   /// Batas ukuran font yang diizinkan (dipakai slider di Pengaturan & Reader
   /// supaya rentangnya selalu sama dan nilai tersimpan tidak pernah
@@ -30,6 +32,7 @@ class ReadingPrefsService extends GetxService {
   final Rx<ReaderTheme> theme = defaultTheme.obs;
   final Rx<ReaderFont> font = defaultFont.obs;
   final RxDouble fontSize = defaultFontSize.obs;
+  final Rx<ReaderTheme> poetryTheme = defaultPoetryTheme.obs;
 
   /// Memuat pilihan terakhir user. Dipanggil sekali di [main] sebelum
   /// aplikasi ditampilkan supaya tampilan tidak berkedip ke nilai default.
@@ -39,6 +42,7 @@ class ReadingPrefsService extends GetxService {
     theme.value = _themeFromName(prefs.getString(themeKey));
     font.value = _fontFromName(prefs.getString(fontKey));
     fontSize.value = _normalizeFontSize(prefs.getDouble(fontSizeKey));
+    poetryTheme.value = _themeFromName(prefs.getString(poetryThemeKey));
 
     return this;
   }
@@ -64,6 +68,12 @@ class ReadingPrefsService extends GetxService {
     if (fontSize.value == normalized) return;
     fontSize.value = normalized;
     await _save((prefs) => prefs.setDouble(fontSizeKey, normalized));
+  }
+
+  Future<void> setPoetryTheme(ReaderTheme value) async {
+    if (poetryTheme.value == value) return;
+    poetryTheme.value = value;
+    await _save((prefs) => prefs.setString(poetryThemeKey, value.name));
   }
 
   /// Menyimpan dengan aman: kegagalan menulis preferensi tidak boleh

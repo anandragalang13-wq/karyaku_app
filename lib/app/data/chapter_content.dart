@@ -17,7 +17,7 @@ class ChapterBlock {
 
 /// Penyimpanan bab pada kolom `books.content`.
 ///
-/// Karya disimpan sebagai kumpulan blok bab yang dipisahkan [separator],
+/// Karya disimpan sebagai kumpulan blok bab yang dipisahkan penanda `[[BAB]]`,
 /// sehingga penulis bisa menambah bab baru tanpa memerlukan tabel terpisah
 /// dan tetap aman dengan kebijakan RLS yang sudah ada (penulis boleh
 /// mengubah `content`, `total_chapters`, dan `current_chapter` karyanya
@@ -25,8 +25,8 @@ class ChapterBlock {
 class ChapterContent {
   ChapterContent._();
 
-  /// Pemisah antar blok bab.
-  static const String separator = '\n\n[[BAB]]\n\n';
+  /// Pemisah antar blok bab — fleksibel terhadap spasi/baris baru di sekitarnya.
+  static const String _separatorMarker = '[[BAB]]';
 
   /// Format sebuah blok: `<nomor>|<judul>\n\n<isi>`.
   static String _block({
@@ -42,7 +42,8 @@ class ChapterContent {
   /// dianggap isi bab tanpa penanda; bila sudah pernah diedit, ia memakai
   /// format header `<nomor>|<judul>` seperti blok lainnya.
   static List<ChapterBlock> parse(String content) {
-    final chunks = content.split(separator);
+    // Split by [[BAB]] marker with flexible surrounding whitespace/newlines
+    final chunks = content.split(RegExp(r'\s*\[\[BAB\]\]\s*'));
     final blocks = <ChapterBlock>[];
 
     for (var i = 0; i < chunks.length; i++) {
@@ -78,6 +79,10 @@ class ChapterContent {
     return int.tryParse(header.substring(0, pipe).trim()) != null;
   }
 
+  /// Separator standar untuk menulis ulang konten (dipakai append/replace/remove).
+  /// Format: blank line, [[BAB]], blank line — konsisten dengan generator seed.
+  static const String _joinSeparator = '\n\n[[BAB]]\n\n';
+
   /// Menambah satu blok bab baru di akhir isi karya.
   static String append({
     required String content,
@@ -87,7 +92,7 @@ class ChapterContent {
   }) {
     final base = content.trimRight();
     final block = _block(number: number, title: title, body: body);
-    return base.isEmpty ? block : '$base$separator$block';
+    return base.isEmpty ? block : '$base$_joinSeparator$block';
   }
 
   /// Menulis ulang satu bab (edit judul/isi) tanpa menyentuh bab lain.
@@ -115,7 +120,7 @@ class ChapterContent {
                 body: block.body,
               ),
     ];
-    return rebuilt.join(separator);
+    return rebuilt.join(_joinSeparator);
   }
 
   /// Nomor bab berikutnya, mengacu pada jumlah bab yang sudah tertulis
@@ -163,6 +168,6 @@ class ChapterContent {
       for (var i = 0; i < remaining.length; i++)
         _block(number: i + 1, title: remaining[i].title, body: remaining[i].body),
     ];
-    return rebuilt.join(separator);
+    return rebuilt.join(_joinSeparator);
   }
 }

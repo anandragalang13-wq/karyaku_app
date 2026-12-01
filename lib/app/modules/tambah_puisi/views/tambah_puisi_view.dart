@@ -16,8 +16,10 @@ class TambahPuisiView extends GetView<TambahPuisiController> {
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: Get.back,
         ),
-        title: const Text('Tulis Puisi Baru',
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+        title: Obx(() => Text(
+              controller.isEditing.value ? 'Edit Puisi' : 'Tulis Puisi Baru',
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+            )),
         centerTitle: true,
         actions: [
           Padding(
