@@ -59,7 +59,7 @@ class DetailBukuController extends GetxController {
     // posisi baca lama tidak ditimpa). Semua akses DB dijaga supaya
     // halaman tetap terbuka walau service belum terdaftar.
     if (Get.isRegistered<BookService>()) {
-      _loadReviews();
+      loadReviews();
       _books.recordReading(bookId: book.id, totalChapters: book.totalChapters);
     }
   }
@@ -74,7 +74,7 @@ class DetailBukuController extends GetxController {
     }
   }
 
-  Future<void> _loadReviews() async {
+  Future<void> loadReviews() async {
     if (!Get.isRegistered<BookService>()) return;
     try {
       final list = await _books.getReviews(book.id);

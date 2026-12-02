@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:karyaku_app/app/services/book_service.dart';
 
 import '../../../data/models/review_model.dart';
 import '../../../services/auth_service.dart';
@@ -277,7 +278,11 @@ class DetailBukuView extends GetView<DetailBukuController> {
                   Obx(
                     () => Column(
                       children: controller.reviews
-                          .map((r) => _ReviewTile(review: r))
+                          .map((r) => _ReviewTile(
+                                review: r,
+                                bookId: book.id,
+                                onReviewDeleted: () => controller.loadReviews(),
+                              ))
                           .toList(),
                     ),
                   ),
@@ -498,9 +503,71 @@ class _WriteReviewSheetState extends State<_WriteReviewSheet> {
   }
 }
 
-class _ReviewTile extends StatelessWidget {
+class _ReviewTile extends StatefulWidget {
   final ReviewModel review;
-  const _ReviewTile({required this.review});
+  final String bookId;
+  final VoidCallback? onReviewDeleted;
+
+  const _ReviewTile({
+    required this.review,
+    required this.bookId,
+    this.onReviewDeleted,
+  });
+
+  @override
+  State<_ReviewTile> createState() => _ReviewTileState();
+}
+
+class _ReviewTileState extends State<_ReviewTile> {
+  final BookService _bookService = Get.find<BookService>();
+  bool _isDeleting = false;
+  bool _isOwnReview = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkIfOwnReview();
+  }
+
+  Future<void> _checkIfOwnReview() async {
+    final authService = Get.find<AuthService>();
+    final user = authService.currentUser.value;
+    if (user != null && widget.review.userId == user.id) {
+      setState(() => _isOwnReview = true);
+    }
+  }
+
+  Future<void> _deleteReview() async {
+    final confirmed = await Get.dialog<bool>(
+      AlertDialog(
+        title: const Text('Hapus Ulasan'),
+        content: const Text('Apakah Anda yakin ingin menghapus ulasan ini?'),
+        actions: [
+          TextButton(
+            onPressed: () => Get.back(result: false),
+            child: const Text('Batal'),
+          ),
+          TextButton(
+            onPressed: () => Get.back(result: true),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: const Text('Hapus'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) return;
+
+    setState(() => _isDeleting = true);
+    final ok = await _bookService.deleteReview(bookId: widget.bookId);
+    if (ok) {
+      Get.snackbar('Berhasil', 'Ulasan dihapus');
+      widget.onReviewDeleted?.call();
+    } else {
+      Get.snackbar('Gagal', 'Gagal menghapus ulasan');
+    }
+    setState(() => _isDeleting = false);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -511,9 +578,9 @@ class _ReviewTile extends StatelessWidget {
         children: [
           CircleAvatar(
             radius: 16,
-            backgroundColor: review.avatarColor,
+            backgroundColor: widget.review.avatarColor,
             child: Text(
-              review.name.substring(0, 1),
+              widget.review.name.substring(0, 1),
               style: const TextStyle(color: Colors.white, fontSize: 13),
             ),
           ),
@@ -524,40 +591,40 @@ class _ReviewTile extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Text(review.name,
+                    Text(widget.review.name,
                         style: const TextStyle(
                             fontWeight: FontWeight.w700, fontSize: 13)),
                     const Spacer(),
-                    Text(review.timeAgo,
+                    Text(widget.review.timeAgo,
                         style: TextStyle(
                             color: AppColors.textMuted, fontSize: 11)),
+                    if (_isOwnReview && !_isDeleting) ...[
+                      const SizedBox(width: 8),
+                      GestureDetector(
+                        onTap: _deleteReview,
+                        child: Icon(
+                          Icons.delete_outline_rounded,
+                          size: 16,
+                          color: Colors.red.shade400,
+                        ),
+                      ),
+                    ],
+                    if (_isDeleting)
+                      const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
                   ],
                 ),
                 const SizedBox(height: 2),
-                FullRatingStars(rating: review.rating.toDouble(), size: 13),
+                FullRatingStars(rating: widget.review.rating.toDouble(), size: 13),
                 const SizedBox(height: 6),
-                Text(review.comment,
+                Text(widget.review.comment,
                     style: TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 13,
                         height: 1.4)),
-                const SizedBox(height: 6),
-                Row(
-                  children: [
-                    Icon(Icons.thumb_up_alt_outlined,
-                        size: 14, color: AppColors.textMuted),
-                    const SizedBox(width: 4),
-                    Text('${review.likes}',
-                        style: TextStyle(
-                            color: AppColors.textMuted, fontSize: 12)),
-                    const SizedBox(width: 16),
-                    Text('reply'.tr,
-                        style: TextStyle(
-                            color: AppColors.textMuted,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600)),
-                  ],
-                ),
               ],
             ),
           ),

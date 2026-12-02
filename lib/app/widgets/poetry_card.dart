@@ -297,6 +297,22 @@ class PoetryCardHorizontal extends StatelessWidget {
                   color: Colors.grey.shade600,
                 ),
               ),
+            const SizedBox(height: 4),
+            // Rating real dari database
+            Row(
+              children: [
+                Icon(Icons.star_rounded, size: 12, color: AppColors.accentOrange),
+                const SizedBox(width: 2),
+                Text(
+                  work.rating.toStringAsFixed(1),
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.accentOrange,
+                  ),
+                ),
+              ],
+            ),
           ],
         ),
       ),

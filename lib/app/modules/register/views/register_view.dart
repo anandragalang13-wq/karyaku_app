@@ -46,7 +46,7 @@ class RegisterView extends GetView<RegisterController> {
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(14),
-                              borderSide: const BorderSide(color: AppColors.accentOrange, width: 2),
+                              borderSide: const BorderSide(color: AppColors.primaryNavy, width: 2),
                             ),
                           ),
                         ),
@@ -74,7 +74,7 @@ class RegisterView extends GetView<RegisterController> {
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(14),
-                              borderSide: const BorderSide(color: AppColors.accentOrange, width: 2),
+                              borderSide: const BorderSide(color: AppColors.primaryNavy, width: 2),
                             ),
                           ),
                         ),
@@ -113,7 +113,7 @@ class RegisterView extends GetView<RegisterController> {
                               ),
                               focusedBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(14),
-                                borderSide: const BorderSide(color: AppColors.accentOrange, width: 2),
+                                borderSide: const BorderSide(color: AppColors.primaryNavy, width: 2),
                               ),
                             ),
                           ),
@@ -153,7 +153,7 @@ class RegisterView extends GetView<RegisterController> {
                               ),
                               focusedBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(14),
-                                borderSide: const BorderSide(color: AppColors.accentOrange, width: 2),
+                                borderSide: const BorderSide(color: AppColors.primaryNavy, width: 2),
                               ),
                             ),
                           ),

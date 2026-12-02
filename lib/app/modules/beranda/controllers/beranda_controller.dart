@@ -132,10 +132,14 @@ class BerandaController extends GetxController {
   }
 
   /// Navigasi ke detail. DetailBukuController bekerja dengan BookModel,
-  /// jadi WorkModel dikonversi dulu (sebelumnya argumen WorkModel diabaikan
-  /// dan halaman detail menampilkan buku contoh).
+  /// jadi WorkModel dikonversi dulu. Khusus Puisi: langsung buka PoetryReader
+  /// tanpa melewati halaman Detail Buku.
   void openWorkDetail(WorkModel work) {
-    Get.toNamed(Routes.DETAIL_BUKU, arguments: work.toBookModel());
+    if (work.type == WorkType.puisi) {
+      Get.toNamed(Routes.POETRY_READER, arguments: work);
+    } else {
+      Get.toNamed(Routes.DETAIL_BUKU, arguments: work.toBookModel());
+    }
   }
 
   void navigateToCreateWork() {

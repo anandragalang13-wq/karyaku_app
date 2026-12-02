@@ -10,6 +10,7 @@ extension ReviewModelExtension on ReviewModel {
       timeAgo: _formatTimeAgo(json['created_at'] as String?),
       comment: json['comment'] as String? ?? '',
       likes: json['likes_count'] as int? ?? 0,
+      userId: json['user_id'] as String? ?? '',
     );
   }
 

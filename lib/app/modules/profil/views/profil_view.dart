@@ -29,17 +29,9 @@ class ProfilView extends GetView<ProfilController> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
           children: [
-            Row(
-              children: [
-                const Spacer(),
-                Text('profile_title'.tr,
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-                const Spacer(),
-                IconButton(
-                  icon: const Icon(Icons.settings_outlined),
-                  onPressed: controller.openSettings,
-                ),
-              ],
+            Center(
+              child: Text('profile_title'.tr,
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
             ),
             const SizedBox(height: 12),
             // Peringatan: profil belum tersimpan di database (mis. tabel
@@ -156,10 +148,6 @@ class ProfilView extends GetView<ProfilController> {
                         _StatColumn(value: '${user.karyaDibaca}', label: 'profile_works_read'.tr),
                         _vDivider(),
                         _StatColumn(value: '${user.koleksi}', label: 'profile_collection'.tr),
-                        _vDivider(),
-                        _StatColumn(
-                            value: '${(user.pengikut / 1000).toStringAsFixed(1)}k',
-                            label: 'profile_followers'.tr),
                       ],
                     ),
                   ),
@@ -266,8 +254,10 @@ class ProfilView extends GetView<ProfilController> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
           children: [
-            Text('profile_title'.tr,
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            Center(
+              child: Text('profile_title'.tr,
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            ),
             const SizedBox(height: 20),
             SizedBox(
               width: double.infinity,
@@ -275,7 +265,7 @@ class ProfilView extends GetView<ProfilController> {
               child: ElevatedButton(
                 onPressed: controller.goToLogin,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.accentOrange,
+                  backgroundColor: AppColors.primaryNavy,
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(30),

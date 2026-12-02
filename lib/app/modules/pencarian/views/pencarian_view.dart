@@ -45,41 +45,76 @@ class PencarianView extends GetView<PencarianController> {
                     ],
                   ),
                   const SizedBox(height: 12),
-                  // Search Bar
-                  Container(
-                    height: 46,
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(Icons.search_rounded, color: AppColors.textSecondary),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: TextField(
-                            onChanged: (v) => controller.searchText.value = v,
-                            style: const TextStyle(color: AppColors.textPrimary),
-                            decoration: InputDecoration(
-                              hintText: 'search_hint'.tr,
-                              hintStyle: TextStyle(color: AppColors.textMuted),
-                              filled: false,
-                              fillColor: Colors.transparent,
-                              border: InputBorder.none,
-                              enabledBorder: InputBorder.none,
-                              focusedBorder: InputBorder.none,
-                              disabledBorder: InputBorder.none,
-                              errorBorder: InputBorder.none,
-                              focusedErrorBorder: InputBorder.none,
-                              contentPadding: EdgeInsets.zero,
-                              isDense: true,
+                  // Search Bar + Filter Button dalam satu Row horizontal
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      // Search Bar — fleksibel, mengisi sisa ruang
+                      Expanded(
+                        child: TextField(
+                          onChanged: (v) => controller.searchText.value = v,
+                          style: const TextStyle(color: AppColors.textPrimary),
+                          decoration: InputDecoration(
+                            hintText: 'search_hint'.tr,
+                            hintStyle: TextStyle(color: AppColors.textMuted, fontSize: 13),
+                            prefixIcon: Icon(Icons.search_rounded,
+                                color: AppColors.textSecondary, size: 20),
+                            suffixIcon: Obx(() {
+                              if (controller.searchText.value.isEmpty) {
+                                return const SizedBox.shrink();
+                              }
+                              return IconButton(
+                                icon: Icon(Icons.clear_rounded,
+                                    color: AppColors.textSecondary, size: 20),
+                                onPressed: () {
+                                  controller.searchText.value = '';
+                                },
+                              );
+                            }),
+                            filled: true,
+                            fillColor: Colors.white,
+                            contentPadding:
+                                const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(24),
+                              borderSide: BorderSide.none,
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(24),
+                              borderSide: BorderSide(color: AppColors.border),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(24),
+                              borderSide:
+                                  const BorderSide(color: AppColors.accentBlue, width: 1.5),
                             ),
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                      const SizedBox(width: 12),
+                      // Filter Button — ukuran tetap, sejajar dengan search bar
+                      InkWell(
+                        onTap: () => _openFilterSheet(context),
+                        borderRadius: BorderRadius.circular(24),
+                        child: Container(
+                          width: 46,
+                          height: 46,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: AppColors.primaryNavy,
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppColors.primaryNavy.withValues(alpha: 0.3),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          child: const Icon(Icons.tune_rounded, color: Colors.white),
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 12),
                   // Garis biru pemisah (konsisten dengan Beranda)
@@ -89,29 +124,6 @@ class PencarianView extends GetView<PencarianController> {
                     decoration: BoxDecoration(
                       color: AppColors.accentBlue,
                       borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            // Filter Button Row
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  InkWell(
-                    onTap: () => _openFilterSheet(context),
-                    borderRadius: BorderRadius.circular(24),
-                    child: Container(
-                      width: 46,
-                      height: 46,
-                      alignment: Alignment.center,
-                      decoration: const BoxDecoration(
-                        color: AppColors.accentOrange,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(Icons.tune_rounded, color: Colors.white),
                     ),
                   ),
                 ],
@@ -221,7 +233,7 @@ class _SearchResultTile extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: (book.status == 'Selesai'
                                 ? AppColors.success
-                                : AppColors.accentOrange)
+                                : AppColors.accentBlue)
                             .withOpacity(0.12),
                         borderRadius: BorderRadius.circular(6),
                       ),
@@ -230,7 +242,7 @@ class _SearchResultTile extends StatelessWidget {
                         style: TextStyle(
                           color: book.status == 'Selesai'
                               ? AppColors.success
-                              : AppColors.accentOrange,
+                              : AppColors.accentBlue,
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                         ),
@@ -423,6 +435,13 @@ class _FilterSheet extends GetView<PencarianController> {
 
   @override
   Widget build(BuildContext context) {
+    // Label untuk setiap opsi urutkan
+    const sortLabels = {
+      SortBy.terpopuler: 'search_sort_popular',
+      SortBy.terbaru: 'search_sort_newest',
+      SortBy.ratingTertinggi: 'search_sort_top_rated',
+    };
+
     return Padding(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
@@ -470,28 +489,13 @@ class _FilterSheet extends GetView<PencarianController> {
             Obx(
               () => Wrap(
                 spacing: 10,
+                runSpacing: 10,
                 children: List.generate(controller.categories.length, (i) {
                   final selected = controller.filterCategoryIndex.value == i;
-                  return GestureDetector(
+                  return _FilterChip(
+                    label: controller.categories[i],
+                    selected: selected,
                     onTap: () => controller.setCategory(i),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                      decoration: BoxDecoration(
-                        color: selected ? AppColors.primaryNavy : AppColors.background,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: selected ? AppColors.primaryNavy : AppColors.border,
-                        ),
-                      ),
-                      child: Text(
-                        controller.categories[i],
-                        style: TextStyle(
-                          color: selected ? Colors.white : AppColors.textSecondary,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 13,
-                        ),
-                      ),
-                    ),
                   );
                 }),
               ),
@@ -505,45 +509,87 @@ class _FilterSheet extends GetView<PencarianController> {
                 color: AppColors.textPrimary,
               ),
             ),
+            const SizedBox(height: 10),
             Obx(
-              () => Column(
-                children: [
-                  RadioListTile<SortBy>(
-                    value: SortBy.terpopuler,
-                    groupValue: controller.sortBy.value,
-                    onChanged: (v) => controller.setSort(v!),
-                    title: Text('search_sort_popular'.tr),
-                    contentPadding: EdgeInsets.zero,
-                    activeColor: AppColors.primaryNavy,
-                  ),
-                  RadioListTile<SortBy>(
-                    value: SortBy.terbaru,
-                    groupValue: controller.sortBy.value,
-                    onChanged: (v) => controller.setSort(v!),
-                    title: Text('search_sort_newest'.tr),
-                    contentPadding: EdgeInsets.zero,
-                    activeColor: AppColors.primaryNavy,
-                  ),
-                  RadioListTile<SortBy>(
-                    value: SortBy.ratingTertinggi,
-                    groupValue: controller.sortBy.value,
-                    onChanged: (v) => controller.setSort(v!),
-                    title: Text('search_sort_top_rated'.tr),
-                    contentPadding: EdgeInsets.zero,
-                    activeColor: AppColors.primaryNavy,
-                  ),
-                ],
+              () => Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: SortBy.values.map((sort) {
+                  final selected = controller.sortBy.value == sort;
+                  return _FilterChip(
+                    label: sortLabels[sort]!.tr,
+                    selected: selected,
+                    onTap: () => controller.setSort(sort),
+                  );
+                }).toList(),
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 22),
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: controller.applyFilter,
-                child: Text('search_apply_filter'.tr),
+                onPressed: () {
+                  controller.applyFilter();
+                  Get.snackbar(
+                    'search_filter_applied'.tr,
+                    'search_filter_applied_message'.tr,
+                    snackPosition: SnackPosition.BOTTOM,
+                    backgroundColor: AppColors.primaryNavy,
+                    colorText: Colors.white,
+                    duration: const Duration(seconds: 2),
+                  );
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primaryNavy,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: Text('search_apply_filter'.tr,
+                    style: const TextStyle(fontWeight: FontWeight.w700)),
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Chip filter seragam untuk kategori & urutkan
+class _FilterChip extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _FilterChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        decoration: BoxDecoration(
+          color: selected ? AppColors.primaryNavy : AppColors.background,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: selected ? AppColors.primaryNavy : AppColors.border,
+          ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: selected ? Colors.white : AppColors.textSecondary,
+            fontWeight: FontWeight.w600,
+            fontSize: 13,
+          ),
         ),
       ),
     );

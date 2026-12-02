@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../data/models/book_model.dart';
+import '../../../data/models/work_model.dart';
 import '../../../routes/app_routes.dart';
 import '../../../services/book_service.dart';
 
@@ -96,6 +97,24 @@ class PencarianController extends GetxController {
   void applyFilter() => Get.back();
 
   void openBookDetail(BookModel book) {
-    Get.toNamed(Routes.DETAIL_BUKU, arguments: book);
+    // Khusus Puisi: langsung buka PoetryReader tanpa melewati halaman Detail Buku.
+    // Novel & Cerpen tetap lewat Detail Buku.
+    if (book.category == 'Puisi') {
+      final work = WorkModel(
+        id: book.id,
+        authorId: book.authorId,
+        authorName: book.author,
+        title: book.title,
+        type: WorkType.puisi,
+        cover: book.coverAsset,
+        content: book.synopsis,
+        synopsis: book.synopsis,
+        tags: book.tags,
+        createdAt: DateTime.now(),
+      );
+      Get.toNamed(Routes.POETRY_READER, arguments: work);
+    } else {
+      Get.toNamed(Routes.DETAIL_BUKU, arguments: book);
+    }
   }
 }

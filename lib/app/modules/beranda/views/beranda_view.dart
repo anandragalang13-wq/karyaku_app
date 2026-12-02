@@ -353,6 +353,24 @@ class _BerandaBodyState extends State<_BerandaBody> {
             ),
 
             const SizedBox(height: 30),
+
+            // ==================================================
+            // SEMUA KARYA
+            // ==================================================
+
+            _SectionHeader(
+              title: 'home_all_works'.tr,
+            ),
+
+            const SizedBox(height: 16),
+
+            // GRID SEMUA KARYA 2 KOLOM
+            _AllWorksGrid(
+              works: allWorks,
+              onTap: controller.openWorkDetail,
+            ),
+
+            const SizedBox(height: 30),
           ],
         ),
       );
@@ -502,7 +520,7 @@ class _TopHeaderState extends State<_TopHeader> {
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(24),
                 borderSide:
-                    const BorderSide(color: AppColors.accentOrange, width: 2),
+                    const BorderSide(color: AppColors.accentBlue, width: 1.5),
               ),
             ),
           ),
@@ -775,6 +793,22 @@ class _WorkHorizontalList extends StatelessWidget {
                               color: Colors.grey.shade600,
                             ),
                           ),
+                          const SizedBox(height: 4),
+                          // Rating real dari database
+                          Row(
+                            children: [
+                              Icon(Icons.star_rounded, size: 12, color: AppColors.accentOrange),
+                              const SizedBox(width: 2),
+                              Text(
+                                work.rating.toStringAsFixed(1),
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.accentOrange,
+                                ),
+                              ),
+                            ],
+                          ),
                         ],
                       ),
                     ),
@@ -908,6 +942,293 @@ class _PopularWorkGrid extends StatelessWidget {
   }
 }
 
+// ============================================================
+// GRID "SEMUA KARYA" — 2 KOLOM TANPA BADGE PERINGKAT
+// ============================================================
+
+class _AllWorksGrid extends StatelessWidget {
+  final List<WorkModel> works;
+  final ValueChanged<WorkModel> onTap;
+
+  const _AllWorksGrid({
+    required this.works,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (works.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: Container(
+          height: 100,
+          width: double.infinity,
+          decoration: BoxDecoration(
+            color: Colors.grey.shade100,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Center(
+            child: Text(
+              'home_no_works'.tr,
+              style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+            ),
+          ),
+        ),
+      );
+    }
+
+    // Susun jadi baris berisi 2 karya (kiri & kanan).
+    final rows = <Widget>[];
+    for (var i = 0; i < works.length; i += 2) {
+      final left = works[i];
+      final leftTile = _AllWorkTile(
+        work: left,
+        onTap: () => onTap(left),
+      );
+
+      Widget rightTile = const SizedBox.shrink();
+      if (i + 1 < works.length) {
+        final right = works[i + 1];
+        rightTile = _AllWorkTile(
+          work: right,
+          onTap: () => onTap(right),
+        );
+      }
+
+      rows.add(
+        Padding(
+          padding: const EdgeInsets.only(bottom: 18),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: leftTile),
+              const SizedBox(width: 16),
+              Expanded(child: rightTile),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Column(children: rows),
+    );
+  }
+}
+
+class _AllWorkTile extends StatelessWidget {
+  final WorkModel work;
+  final VoidCallback onTap;
+
+  const _AllWorkTile({
+    required this.work,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    // Khusus Puisi: gunakan layout tipografi tanpa cover
+    if (work.type == WorkType.puisi) {
+      return _PoetryAllWorkTile(work: work, onTap: onTap);
+    }
+
+    return GestureDetector(
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: buildWorkCover(work, width: double.infinity, height: 120),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            work.title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textPrimary,
+              height: 1.25,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Row(
+            children: [
+              if (work.tags.isNotEmpty) ...[
+                Text(
+                  work.tags.first,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: Colors.grey.shade600,
+                  ),
+                ),
+                const SizedBox(width: 8),
+              ],
+              // Rating real dari database
+              Icon(Icons.star_rounded, size: 12, color: AppColors.accentOrange),
+              const SizedBox(width: 2),
+              Text(
+                work.rating.toStringAsFixed(1),
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.accentOrange,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PoetryAllWorkTile extends StatelessWidget {
+  final WorkModel work;
+  final VoidCallback onTap;
+
+  const _PoetryAllWorkTile({
+    required this.work,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final firstVerse = _extractFirstVerse(work.content);
+    final themeColor = _getThemeColor(work.tags);
+
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          gradient: LinearGradient(
+            colors: [
+              themeColor.withValues(alpha: 0.12),
+              themeColor.withValues(alpha: 0.04),
+            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          border: Border.all(color: themeColor.withValues(alpha: 0.25)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: themeColor.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    'Puisi',
+                    style: TextStyle(
+                      fontSize: 9,
+                      fontWeight: FontWeight.w700,
+                      color: themeColor,
+                    ),
+                  ),
+                ),
+                const Spacer(),
+                // Rating real dari database
+                Icon(Icons.star_rounded, size: 12, color: AppColors.accentOrange),
+                const SizedBox(width: 2),
+                Text(
+                  work.rating.toStringAsFixed(1),
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.accentOrange,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              work.title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
+                height: 1.25,
+              ),
+            ),
+            if (firstVerse.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Text(
+                '"$firstVerse"',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontStyle: FontStyle.italic,
+                  color: AppColors.textSecondary.withValues(alpha: 0.8),
+                  height: 1.4,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _extractFirstVerse(String content) {
+    final lines = content
+        .split('\n')
+        .map((l) => l.trim())
+        .where((l) => l.isNotEmpty)
+        .toList();
+    if (lines.isEmpty) return '';
+    final firstLines = lines.take(2).join(' / ');
+    return firstLines.length > 60
+        ? '${firstLines.substring(0, 57)}...'
+        : firstLines;
+  }
+
+  Color _getThemeColor(List<String> tags) {
+    if (tags.isEmpty) return AppColors.badgePuisi;
+    final tag = tags.first.toLowerCase();
+    if (tag.contains('cinta') ||
+        tag.contains('romantis') ||
+        tag.contains('love')) {
+      return const Color(0xFFE91E63);
+    }
+    if (tag.contains('malam') ||
+        tag.contains('gelap') ||
+        tag.contains('night')) {
+      return const Color(0xFF673AB7);
+    }
+    if (tag.contains('alam') ||
+        tag.contains('nature') ||
+        tag.contains('hijau')) {
+      return const Color(0xFF4CAF50);
+    }
+    if (tag.contains('sedih') ||
+        tag.contains('galau') ||
+        tag.contains('duka')) {
+      return const Color(0xFF2196F3);
+    }
+    if (tag.contains('harapan') ||
+        tag.contains('semangat') ||
+        tag.contains('motivasi')) {
+      return const Color(0xFFFF9800);
+    }
+    return AppColors.badgePuisi;
+  }
+}
+
 class _PopularWorkTile extends StatelessWidget {
   final int rank;
   final WorkModel work;
@@ -992,6 +1313,22 @@ class _PopularWorkTile extends StatelessWidget {
                     fontSize: 11,
                     color: Colors.grey.shade600,
                   ),
+                ),
+                const SizedBox(height: 4),
+                // Rating real dari database
+                Row(
+                  children: [
+                    Icon(Icons.star_rounded, size: 12, color: AppColors.accentOrange),
+                    const SizedBox(width: 2),
+                    Text(
+                      work.rating.toStringAsFixed(1),
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.accentOrange,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),

@@ -46,7 +46,7 @@ class LoginView extends GetView<LoginController> {
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
-                          borderSide: const BorderSide(color: AppColors.accentOrange, width: 2),
+                          borderSide: const BorderSide(color: AppColors.primaryNavy, width: 2),
                         ),
                       ),
                     ),
@@ -85,7 +85,7 @@ class LoginView extends GetView<LoginController> {
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
-                            borderSide: const BorderSide(color: AppColors.accentOrange, width: 2),
+                            borderSide: const BorderSide(color: AppColors.primaryNavy, width: 2),
                           ),
                         ),
                       ),

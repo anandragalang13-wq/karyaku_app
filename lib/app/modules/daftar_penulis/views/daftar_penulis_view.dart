@@ -25,15 +25,16 @@ class DaftarPenulisView extends GetView<DaftarPenulisController> {
                     ),
                     child: Column(
                       children: [
-                        Container(
+                        Image.asset(
+                          'assets/images/logo.png',
                           width: 72,
                           height: 72,
-                          decoration: BoxDecoration(
+                          fit: BoxFit.contain,
+                          errorBuilder: (context, error, stackTrace) => const Icon(
+                            Icons.auto_stories,
+                            size: 48,
                             color: AppColors.primaryNavy,
-                            borderRadius: BorderRadius.circular(20),
                           ),
-                          child: const Icon(Icons.edit_note_rounded,
-                              color: Colors.white, size: 36),
                         ),
                         const SizedBox(height: 14),
                         const Text(
@@ -61,25 +62,25 @@ class DaftarPenulisView extends GetView<DaftarPenulisController> {
                         const SizedBox(height: 6),
                         TextField(
                           controller: controller.penNameController,
-                          style: const TextStyle(color: Colors.white),
+                          style: const TextStyle(color: AppColors.textPrimary),
                           decoration: InputDecoration(
                             hintText: 'Nama yang akan tampil di karya Anda',
-                            hintStyle: TextStyle(color: Colors.white.withOpacity(0.6)),
-                            prefixIcon: Icon(Icons.badge_outlined, color: Colors.white.withOpacity(0.7)),
+                            hintStyle: TextStyle(color: AppColors.textSecondary.withValues(alpha: 0.6)),
+                            prefixIcon: Icon(Icons.badge_outlined, color: AppColors.textSecondary.withValues(alpha: 0.7)),
                             filled: true,
-                            fillColor: AppColors.primaryNavy,
+                            fillColor: Colors.white,
                             contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(14),
-                              borderSide: BorderSide.none,
+                              borderSide: BorderSide(color: AppColors.border),
                             ),
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(14),
-                              borderSide: BorderSide(color: AppColors.primaryNavyLight.withOpacity(0.5)),
+                              borderSide: BorderSide(color: AppColors.border),
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(14),
-                              borderSide: const BorderSide(color: AppColors.accentOrange, width: 2),
+                              borderSide: const BorderSide(color: AppColors.primaryNavy, width: 2),
                             ),
                           ),
                         ),
@@ -89,24 +90,24 @@ class DaftarPenulisView extends GetView<DaftarPenulisController> {
                         TextField(
                           controller: controller.bioController,
                           maxLines: 3,
-                          style: const TextStyle(color: Colors.white),
+                          style: const TextStyle(color: AppColors.textPrimary),
                           decoration: InputDecoration(
                             hintText: 'Ceritakan sedikit tentang Anda sebagai penulis...',
-                            hintStyle: TextStyle(color: Colors.white.withOpacity(0.6)),
+                            hintStyle: TextStyle(color: AppColors.textSecondary.withValues(alpha: 0.6)),
                             filled: true,
-                            fillColor: AppColors.primaryNavy,
+                            fillColor: Colors.white,
                             contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(14),
-                              borderSide: BorderSide.none,
+                              borderSide: BorderSide(color: AppColors.border),
                             ),
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(14),
-                              borderSide: BorderSide(color: AppColors.primaryNavyLight.withOpacity(0.5)),
+                              borderSide: BorderSide(color: AppColors.border),
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(14),
-                              borderSide: const BorderSide(color: AppColors.accentOrange, width: 2),
+                              borderSide: const BorderSide(color: AppColors.primaryNavy, width: 2),
                             ),
                           ),
                         ),

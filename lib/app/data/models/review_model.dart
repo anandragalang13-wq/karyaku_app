@@ -8,6 +8,7 @@ class ReviewModel {
   final String timeAgo;
   final String comment;
   final int likes;
+  final String userId;
 
   const ReviewModel({
     required this.name,
@@ -16,5 +17,6 @@ class ReviewModel {
     required this.timeAgo,
     required this.comment,
     required this.likes,
+    this.userId = '',
   });
 }

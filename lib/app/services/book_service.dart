@@ -27,6 +27,7 @@ class BookService extends GetxService {
   /// Karya approved, diurutkan dari yang paling banyak dilihat.
   /// Dipakai Beranda (WorkModel). Melempar error bila query gagal supaya
   /// pemanggil bisa membedakan "database kosong" dari "gagal terhubung".
+  /// Rating dihitung real-time dari tabel reviews (rata-rata).
   Future<List<WorkModel>> getApprovedWorks() async {
     final response = await supabase
         .from(SupabaseConfig.booksTable)
@@ -34,9 +35,57 @@ class BookService extends GetxService {
         .eq('approval_status', 'approved')
         .order('views_count', ascending: false);
 
-    return (response as List)
+    final works = (response as List)
         .map((e) => _workFromRow(Map<String, dynamic>.from(e as Map)))
         .toList();
+
+    // Hitung rating real dari reviews untuk setiap karya
+    if (works.isNotEmpty) {
+      final bookIds = works.map((w) => w.id).toList();
+      final ratings = await _calculateAverageRatings(bookIds);
+      for (int i = 0; i < works.length; i++) {
+        works[i] = works[i].copyWith(rating: ratings[works[i].id] ?? 0.0);
+      }
+    }
+
+    return works;
+  }
+
+  /// Menghitung rata-rata rating dari tabel reviews untuk daftar book IDs.
+  Future<Map<String, double>> _calculateAverageRatings(List<String> bookIds) async {
+    if (bookIds.isEmpty) return {};
+
+    try {
+      final response = await supabase
+          .from(SupabaseConfig.reviewsTable)
+          .select('book_id, rating')
+          .inFilter('book_id', bookIds);
+
+      final sums = <String, double>{};
+      final counts = <String, int>{};
+
+      for (final row in response as List) {
+        final map = Map<String, dynamic>.from(row as Map);
+        final bookId = map['book_id']?.toString() ?? '';
+        final rating = (map['rating'] as num?)?.toDouble() ?? 0.0;
+        if (bookId.isEmpty) continue;
+        sums[bookId] = (sums[bookId] ?? 0.0) + rating;
+        counts[bookId] = (counts[bookId] ?? 0) + 1;
+      }
+
+      final averages = <String, double>{};
+      for (final bookId in bookIds) {
+        if (counts[bookId] != null && counts[bookId]! > 0) {
+          averages[bookId] = (sums[bookId]! / counts[bookId]!).clamp(0.0, 5.0);
+        } else {
+          averages[bookId] = 0.0;
+        }
+      }
+      return averages;
+    } catch (e) {
+      print('Calculate average ratings error: $e');
+      return {for (final id in bookIds) id: 0.0};
+    }
   }
 
   /// Semua karya milik penulis yang login (semua status, termasuk draft).
@@ -373,6 +422,24 @@ class BookService extends GetxService {
       return true;
     } catch (e) {
       print('Add review error: $e');
+      return false;
+    }
+  }
+
+  /// Menghapus ulasan milik user sendiri.
+  Future<bool> deleteReview({
+    required String bookId,
+  }) async {
+    try {
+      final userId = supabase.auth.currentUser?.id;
+      if (userId == null) return false;
+
+      await supabase.from(SupabaseConfig.reviewsTable).delete()
+          .eq('book_id', bookId)
+          .eq('user_id', userId);
+      return true;
+    } catch (e) {
+      print('Delete review error: $e');
       return false;
     }
   }

@@ -165,4 +165,44 @@ class WorkModel {
     'rating': rating,
     'chapter_count': chapterCount,
   };
+
+  WorkModel copyWith({
+    String? id,
+    String? authorId,
+    String? authorName,
+    String? title,
+    WorkType? type,
+    String? cover,
+    String? content,
+    String? synopsis,
+    List<String>? tags,
+    ApprovalStatus? approvalStatus,
+    String? rejectionReason,
+    DateTime? createdAt,
+    DateTime? submittedAt,
+    DateTime? approvedAt,
+    int? views,
+    double? rating,
+    int? chapterCount,
+  }) {
+    return WorkModel(
+      id: id ?? this.id,
+      authorId: authorId ?? this.authorId,
+      authorName: authorName ?? this.authorName,
+      title: title ?? this.title,
+      type: type ?? this.type,
+      cover: cover ?? this.cover,
+      content: content ?? this.content,
+      synopsis: synopsis ?? this.synopsis,
+      tags: tags ?? this.tags,
+      approvalStatus: approvalStatus ?? this.approvalStatus,
+      rejectionReason: rejectionReason ?? this.rejectionReason,
+      createdAt: createdAt ?? this.createdAt,
+      submittedAt: submittedAt ?? this.submittedAt,
+      approvedAt: approvedAt ?? this.approvedAt,
+      views: views ?? this.views,
+      rating: rating ?? this.rating,
+      chapterCount: chapterCount ?? this.chapterCount,
+    );
+  }
 }

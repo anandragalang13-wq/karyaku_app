@@ -63,29 +63,29 @@ class _EmailForm extends StatelessWidget {
           TextField(
             controller: emailController,
             keyboardType: TextInputType.emailAddress,
-            style: const TextStyle(color: Colors.white),
+            style: const TextStyle(color: AppColors.textPrimary),
             decoration: InputDecoration(
               hintText: 'login_email_hint'.tr,
-              hintStyle: TextStyle(color: Colors.white.withOpacity(0.6)),
+              hintStyle: TextStyle(color: AppColors.textSecondary.withValues(alpha: 0.6)),
               errorText: controller.errorMessage.value.isNotEmpty
                   ? controller.errorMessage.value
                   : null,
               errorStyle: TextStyle(color: Colors.redAccent.withOpacity(0.9)),
-              prefixIcon: Icon(Icons.mail_outline_rounded, color: Colors.white.withOpacity(0.7)),
+              prefixIcon: Icon(Icons.mail_outline_rounded, color: AppColors.textSecondary.withValues(alpha: 0.7)),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
-                borderSide: BorderSide.none,
+                borderSide: BorderSide(color: AppColors.border),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
-                borderSide: BorderSide(color: AppColors.primaryNavyLight.withOpacity(0.5)),
+                borderSide: BorderSide(color: AppColors.border),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(color: AppColors.accentOrange, width: 2),
+                borderSide: const BorderSide(color: AppColors.primaryNavy, width: 2),
               ),
               filled: true,
-              fillColor: AppColors.primaryNavy,
+              fillColor: Colors.white,
               contentPadding:
                   const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             ),

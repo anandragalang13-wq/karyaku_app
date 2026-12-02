@@ -698,13 +698,13 @@ class _LockedBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.accentOrange.withValues(alpha: 0.12),
+        color: AppColors.accentBlue.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         children: [
           const Icon(Icons.lock_outline_rounded,
-              size: 18, color: AppColors.accentOrange),
+              size: 18, color: AppColors.accentBlue),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
