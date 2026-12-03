@@ -277,6 +277,13 @@ class _HistoriList extends StatelessWidget {
         separatorBuilder: (_, __) => const SizedBox(height: 14),
         itemBuilder: (context, i) {
           final book = list[i];
+          // Puisi: gunakan tile tipografi khusus (mirip Beranda)
+          if (book.category == 'Puisi') {
+            return _PoetryHistoryTile(
+              book: book,
+              onTap: () => controller.openBookDetail(book),
+            );
+          }
           return GestureDetector(
             onTap: () => controller.openBookDetail(book),
             child: Container(
@@ -462,6 +469,14 @@ class _KoleksiGrid extends StatelessWidget {
                   );
                 }
                 final book = list[i];
+                // Puisi: gunakan card tipografi khusus (mirip Beranda)
+                if (book.category == 'Puisi') {
+                  return _PoetryCollectionCard(
+                    book: book,
+                    onTap: () => controller.openBookDetail(book),
+                    onLongPress: () => controller.confirmRemoveCollection(book),
+                  );
+                }
                 // Tekan lama → hapus karya dari koleksi (dengan konfirmasi).
                 return GestureDetector(
                   onTap: () => controller.openBookDetail(book),
@@ -951,6 +966,316 @@ class _FilterChip extends StatelessWidget {
             fontWeight: FontWeight.w600,
             fontSize: 13,
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Helper: ambil baris pertama puisi untuk preview.
+String _extractFirstVerse(String content) {
+  final lines = content
+      .split('\n')
+      .map((l) => l.trim())
+      .where((l) => l.isNotEmpty)
+      .toList();
+  if (lines.isEmpty) return '';
+  final firstLines = lines.take(2).join(' / ');
+  return firstLines.length > 60
+      ? '${firstLines.substring(0, 57)}...'
+      : firstLines;
+}
+
+/// Helper: warna tema berdasarkan tag pertama (sama seperti Beranda).
+Color _getThemeColor(List<String> tags) {
+  if (tags.isEmpty) return AppColors.badgePuisi;
+  final tag = tags.first.toLowerCase();
+  if (tag.contains('cinta') ||
+      tag.contains('romantis') ||
+      tag.contains('love')) {
+    return const Color(0xFFE91E63);
+  }
+  if (tag.contains('malam') ||
+      tag.contains('gelap') ||
+      tag.contains('night')) {
+    return const Color(0xFF673AB7);
+  }
+  if (tag.contains('alam') ||
+      tag.contains('nature') ||
+      tag.contains('hijau')) {
+    return const Color(0xFF4CAF50);
+  }
+  if (tag.contains('sedih') ||
+      tag.contains('galau') ||
+      tag.contains('duka')) {
+    return const Color(0xFF2196F3);
+  }
+  if (tag.contains('harapan') ||
+      tag.contains('semangat') ||
+      tag.contains('motivasi')) {
+    return const Color(0xFFFF9800);
+  }
+  return AppColors.badgePuisi;
+}
+
+/// Tile khusus Puisi untuk Riwayat (list) — mirip Beranda _PoetryAllWorkTile
+/// tapi dengan info progress & author.
+class _PoetryHistoryTile extends StatelessWidget {
+  final BookModel book;
+  final VoidCallback onTap;
+
+  const _PoetryHistoryTile({
+    required this.book,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final firstVerse = _extractFirstVerse(book.synopsis);
+    final themeColor = _getThemeColor(book.tags);
+
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(14),
+          gradient: LinearGradient(
+            colors: [
+              themeColor.withValues(alpha: 0.12),
+              themeColor.withValues(alpha: 0.04),
+            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          border: Border.all(color: themeColor.withValues(alpha: 0.25)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: themeColor.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    'Puisi',
+                    style: TextStyle(
+                      fontSize: 9,
+                      fontWeight: FontWeight.w700,
+                      color: themeColor,
+                    ),
+                  ),
+                ),
+                const Spacer(),
+                // Progress badge
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: book.progress >= 1
+                        ? AppColors.success.withValues(alpha: 0.15)
+                        : themeColor.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    book.progressLabel,
+                    style: TextStyle(
+                      fontSize: 9,
+                      fontWeight: FontWeight.w700,
+                      color: book.progress >= 1 ? AppColors.success : themeColor,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              book.title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
+                height: 1.25,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              book.author,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 11,
+                color: AppColors.textSecondary,
+              ),
+            ),
+            if (firstVerse.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Text(
+                '"$firstVerse"',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11,
+                  color: AppColors.textSecondary.withValues(alpha: 0.8),
+                  fontStyle: FontStyle.italic,
+                  height: 1.3,
+                ),
+              ),
+            ],
+            const SizedBox(height: 8),
+            // Progress bar
+            ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: LinearProgressIndicator(
+                value: book.progress,
+                minHeight: 4,
+                backgroundColor: themeColor.withValues(alpha: 0.15),
+                valueColor: AlwaysStoppedAnimation(
+                  book.progress >= 1 ? AppColors.success : themeColor,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Card khusus Puisi untuk Koleksi (grid) — versi grid dari layout puisi.
+class _PoetryCollectionCard extends StatelessWidget {
+  final BookModel book;
+  final VoidCallback onTap;
+  final VoidCallback? onLongPress;
+
+  const _PoetryCollectionCard({
+    required this.book,
+    required this.onTap,
+    this.onLongPress,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final firstVerse = _extractFirstVerse(book.synopsis);
+    final themeColor = _getThemeColor(book.tags);
+
+    return GestureDetector(
+      onTap: onTap,
+      onLongPress: onLongPress,
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          gradient: LinearGradient(
+            colors: [
+              themeColor.withValues(alpha: 0.12),
+              themeColor.withValues(alpha: 0.04),
+            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          border: Border.all(color: themeColor.withValues(alpha: 0.25)),
+        ),
+        child: Stack(
+          children: [
+            // Content
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: themeColor.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          'Puisi',
+                          style: TextStyle(
+                            fontSize: 8,
+                            fontWeight: FontWeight.w700,
+                            color: themeColor,
+                          ),
+                        ),
+                      ),
+                      const Spacer(),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    book.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                      height: 1.25,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    book.author,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 10,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                  if (firstVerse.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      '"$firstVerse"',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: AppColors.textSecondary.withValues(alpha: 0.8),
+                        fontStyle: FontStyle.italic,
+                        height: 1.3,
+                      ),
+                    ),
+                  ],
+                  const Spacer(),
+                  // Progress bar at bottom
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: LinearProgressIndicator(
+                      value: book.progress,
+                      minHeight: 3,
+                      backgroundColor: themeColor.withValues(alpha: 0.15),
+                      valueColor: AlwaysStoppedAnimation(
+                        book.progress >= 1 ? AppColors.success : themeColor,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    book.progressLabel,
+                    style: TextStyle(
+                      fontSize: 9,
+                      fontWeight: FontWeight.w600,
+                      color: book.progress >= 1 ? AppColors.success : themeColor,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            // Category badge top-right
+            Positioned(
+              top: 8,
+              right: 8,
+              child: CategoryBadge(category: book.category),
+            ),
+          ],
         ),
       ),
     );

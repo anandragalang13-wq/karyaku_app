@@ -24,6 +24,14 @@ class PoetryReaderView extends GetView<ReaderController> {
 
   @override
   Widget build(BuildContext context) {
+    // Catat riwayat baca puisi ke database (best-effort, sekali per buka).
+    // Menggunakan WorkModel.id sebagai bookId karena puisi disimpan sebagai BookModel
+    // dengan ID yang sama di tabel `books`.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final bookService = Get.find<BookService>();
+      bookService.recordReading(bookId: work.id, totalChapters: 1);
+    });
+
     return Obx(
       () {
         final prefs = Get.find<ReadingPrefsService>();

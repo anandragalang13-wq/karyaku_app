@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../routes/app_routes.dart';
 import '../../../services/auth_service.dart';
 
 /// Controller halaman "Daftar Sebagai Penulis" — registrasi terpisah dari
@@ -66,7 +67,7 @@ class DaftarPenulisController extends GetxController {
       return;
     }
 
-    Get.back();
+    Get.offAllNamed(Routes.MAIN);
     Get.snackbar(
       'Selamat, ${penName}!',
       'Anda resmi terdaftar sebagai penulis di KARYAKU.',

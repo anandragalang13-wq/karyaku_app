@@ -1,9 +1,9 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart' as image_picker;
-import 'package:karyaku_app/app/modules/kelola_karya/controllers/kelola_karya_controller.dart';
 
 import '../../../data/models/work_model.dart';
+import '../../../routes/app_routes.dart';
 import '../../../services/auth_service.dart';
 import '../../../services/book_service.dart';
 
@@ -187,15 +187,11 @@ class TambahPuisiController extends GetxController {
     }
   }
 
-  /// Refresh data di KelolaKarya lalu kembali ke halaman sebelumnya.
-  void _backAndRefresh() {
-    try {
-      final kelolaCtrl = Get.find<KelolaKaryaController>();
-      kelolaCtrl.loadData();
-    } catch (_) {
-      // KelolaKaryaController mungkin tidak ter-inject (mis. dari profil)
-    }
-    Get.back();
+  /// Navigasi ke halaman Kelola Karya setelah simpan/publikasi.
+  /// Menggunakan offNamed agar riwayat navigasi bersih dan tidak
+  /// menyebabkan aplikasi stuck/crash seperti Get.back() di beberapa skenario.
+  void _navigateToKelolaKarya() {
+    Get.offNamed(Routes.KELOLA_KARYA);
   }
 
   Future<void> saveDraft() async {
@@ -212,7 +208,7 @@ class TambahPuisiController extends GetxController {
       );
 
       _resetForm();
-      _backAndRefresh();
+      _navigateToKelolaKarya();
     } catch (e) {
       Get.snackbar(
         'Gagal',
@@ -263,7 +259,7 @@ class TambahPuisiController extends GetxController {
       );
 
       _resetForm();
-      _backAndRefresh();
+      _navigateToKelolaKarya();
     } catch (e) {
       Get.snackbar(
         'Gagal',
